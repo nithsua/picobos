@@ -19,7 +19,7 @@ SECTIONS {
         . = ALIGN(4);
         KEEP(*(.picobin_block))
         . = ALIGN(4);
-        ASSERT(. <= 0x10001000, "IMAGE_DEF should reside within the first 4KB of the QSI flash")
+        ASSERT(. <= 0x10001000, "IMAGE_DEF should reside within the first 4KB of the QSI flash");
     } > FLASH
 
     .text : {
@@ -51,7 +51,7 @@ SECTIONS {
     .init_array : {
         . = ALIGN(4);
         PROVIDE_HIDDEN(__init_array_start = .);
-        KEEP(*(SORT_BY_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*))
+        KEEP(*(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*)))
         KEEP(*(.init_array .ctors))
         PROVIDE_HIDDEN(__init_array_end = .);
     } > FLASH
@@ -71,8 +71,13 @@ SECTIONS {
         __bss_Start__ = .;
         *(.bss*)
         *(COMMON)
-        . = ALIGN(4)
+        . = ALIGN(4);
         _ebss = .;
         __bss_end__ = .;
     } > RAM
+
+    _sheap = ALIGN(4);
+    _estack = ORIGIN(RAM) + LENGTH(RAM);
+    _sstack = _estack - KERNAL_STACK_SIZE;
+    _eheap = _sstack;
 }
